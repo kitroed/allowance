@@ -11,7 +11,7 @@ from catchup import (
     get_totals,
     run_catchup,
 )
-from models import Transaction, User, WithdrawalRequest, db, utcnow
+from models import AllowanceChange, Transaction, User, WithdrawalRequest, db, utcnow
 from validation import parse_amount
 
 admin_bp = Blueprint("admin", __name__)
@@ -102,7 +102,8 @@ def update_user(user_id):
     # Settle what's owed under the current settings first, so a new rate or a
     # pause applies from tomorrow rather than to days not yet materialized.
     run_catchup(user)
-    was_paused = user.monthly_allowance <= 0
+    old_allowance = user.monthly_allowance
+    was_paused = old_allowance <= 0
     old_start_date = user.allowance_start_date
 
     if "display_name" in data:
@@ -126,6 +127,16 @@ def update_user(user_id):
         today = utcnow().date()
         if not old_start_date or old_start_date < today:
             user.allowance_start_date = today
+
+    # Record the change so the child sees it on their dashboard.
+    if user.monthly_allowance != old_allowance:
+        db.session.add(
+            AllowanceChange(
+                user_id=user.id,
+                old_amount=old_allowance,
+                new_amount=user.monthly_allowance,
+            )
+        )
 
     db.session.commit()
     return user.to_dict()

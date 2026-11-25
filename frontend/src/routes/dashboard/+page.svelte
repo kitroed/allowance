@@ -1,12 +1,15 @@
 <script>
   import { onMount } from 'svelte';
   import { Chart, registerables } from 'chart.js';
-  import { get } from '#lib/api.js';
+  import { get, post } from '#lib/api.js';
   import { formatCurrency, formatDate, formatSignedAmount, isDebitTxn } from '#lib/utils.js';
 
   Chart.register(...registerables);
 
   let balance = 0;
+  let monthlyAllowance = 0;
+  let dailyAllowance = 0;
+  let allowanceChange = null;
   let recentTransactions = [];
   let loading = true;
   let canvas;
@@ -17,6 +20,9 @@
     try {
       const data = await get('/api/dashboard');
       balance = data.balance;
+      monthlyAllowance = data.monthly_allowance;
+      dailyAllowance = data.daily_allowance;
+      allowanceChange = data.allowance_change;
       recentTransactions = data.recent_transactions;
       chartData = data.chart_data;
     } catch (err) {
@@ -29,6 +35,15 @@
       if (chart) chart.destroy();
     };
   });
+
+  async function dismissChange() {
+    allowanceChange = null;
+    try {
+      await post('/api/dashboard/allowance-change/dismiss', {});
+    } catch (err) {
+      console.error('Dismiss failed:', err);
+    }
+  }
 
   $: if (canvas && chartData && chartData.labels && chartData.labels.length > 0) {
     if (chart) chart.destroy();
@@ -70,12 +85,39 @@
 {#if loading}
   <p aria-busy="true">Loading dashboard...</p>
 {:else}
+  {#if allowanceChange}
+    <article class="allowance-notice">
+      <p>
+        {#if allowanceChange.new_amount <= 0}
+          Your allowance has been paused (it was {formatCurrency(allowanceChange.old_amount)}/month).
+        {:else if allowanceChange.old_amount <= 0}
+          Your allowance is now <strong>{formatCurrency(allowanceChange.new_amount)}</strong>/month.
+        {:else}
+          Your allowance {allowanceChange.new_amount > allowanceChange.old_amount ? 'went up' : 'went down'}
+          from {formatCurrency(allowanceChange.old_amount)} to
+          <strong>{formatCurrency(allowanceChange.new_amount)}</strong>/month.
+        {/if}
+        <small>Changed {formatDate(allowanceChange.changed_at)}</small>
+      </p>
+      <button class="secondary outline" on:click={dismissChange}>Got it</button>
+    </article>
+  {/if}
+
   <div class="grid">
     <article class="text-center">
       <header>Current Balance</header>
       <p class="balance-display {balance >= 0 ? 'balance-positive' : 'balance-negative'}">
         {formatCurrency(balance)}
       </p>
+    </article>
+    <article class="text-center">
+      <header>Monthly Allowance</header>
+      {#if monthlyAllowance > 0}
+        <p class="balance-display">{formatCurrency(monthlyAllowance)}</p>
+        <small>{formatCurrency(dailyAllowance)} per day this month</small>
+      {:else}
+        <p class="balance-display">Paused</p>
+      {/if}
     </article>
   </div>
 

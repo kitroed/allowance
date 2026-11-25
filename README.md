@@ -18,13 +18,14 @@ All daily income and interest calculations happen lazily on page load — no cro
 - **Daily income**: Monthly allowance divided by days in the month, accrued daily
 - **Savings interest**: Compound interest on positive balances at month-end
 - **Debt penalty**: Interest charged on negative balances at month-end
-- **Dashboard**: Current balance, recent transactions with running balance, and a 90-day balance history chart
+- **Dashboard**: Current balance, monthly allowance (with this month's daily rate), recent transactions with running balance, and a 90-day balance history chart
 - **Transaction history**: Paginated, filterable by type (income, withdrawal, interest, penalty, adjustment), with running balance
 - **Withdrawal requests**: Children submit requests with an optional reason; parents approve or deny
 - **Parent visibility**: Drill into any child to see lifetime earnings (income, interest, penalties, withdrawals), a balance chart, and full transaction history
 - **Starting balance**: Set an initial balance when creating a child account
 - **Backfill support**: Set an allowance start date to retroactively generate income from any past date
 - **Pausing and rate changes**: Set the allowance to $0 to pause it; paused days pay nothing, and resuming pays from that day (the start date moves to the resume date unless you set one). Rate changes take effect the next day. Interest keeps accruing while paused.
+- **Allowance change notices**: When a parent changes a child's monthly allowance, the child sees what it changed from and to on their dashboard until they dismiss it. Several changes in a row show as one net change.
 - **Notifications**: Optional integration with [ntfy](https://ntfy.sh) to alert parents of new withdrawal requests
 
 ## Tech Stack
@@ -74,7 +75,7 @@ allowance/
 ├── backend/
 │   ├── app.py                  # App factory, blueprint registration, static serving
 │   ├── config.py               # Environment-based configuration
-│   ├── models.py               # User, Transaction, WithdrawalRequest models
+│   ├── models.py               # User, Transaction, WithdrawalRequest, AllowanceChange models
 │   ├── seed.py                 # CLI command to create admin account
 │   ├── auth.py                 # Login/logout/session endpoints
 │   ├── catchup.py              # Lazy daily income + monthly interest engine
@@ -110,7 +111,8 @@ allowance/
 | POST | /api/login | none | Login with username/password |
 | POST | /api/logout | user | End session |
 | GET | /api/me | user | Current user info |
-| GET | /api/dashboard | child | Balance, recent transactions, 90-day chart data |
+| GET | /api/dashboard | child | Balance, monthly/daily allowance, pending allowance change notice, recent transactions, 90-day chart data |
+| POST | /api/dashboard/allowance-change/dismiss | child | Dismiss the allowance change notice |
 | GET | /api/transactions | child | Paginated transactions (`?page=&per_page=&type=`) |
 | POST | /api/withdrawals | child | Submit withdrawal request |
 | GET | /api/withdrawals | child | List own withdrawal requests |

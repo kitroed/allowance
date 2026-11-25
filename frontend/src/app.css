@@ -79,3 +79,26 @@
 .button-group button {
     margin: 0;
 }
+
+.allowance-notice {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    border-left: 4px solid var(--pico-primary);
+}
+
+.allowance-notice p {
+    margin: 0;
+}
+
+.allowance-notice small {
+    display: block;
+    color: var(--pico-muted-color);
+}
+
+.allowance-notice button {
+    margin: 0;
+    width: auto;
+    white-space: nowrap;
+}

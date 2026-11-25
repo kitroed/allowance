@@ -127,3 +127,19 @@ class WithdrawalRequest(db.Model):
             "resolved_at": self.resolved_at.isoformat() if self.resolved_at else None,
             "resolved_by": self.resolved_by,
         }
+
+
+class AllowanceChange(db.Model):
+    """A parent's change to a child's monthly allowance, shown to the child
+    on their dashboard until they dismiss it."""
+
+    __tablename__ = "allowance_changes"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id"), nullable=False)
+    old_amount: Mapped[float] = mapped_column(Float, nullable=False)
+    new_amount: Mapped[float] = mapped_column(Float, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime, default=utcnow, nullable=False
+    )
+    seen_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
