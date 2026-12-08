@@ -143,7 +143,7 @@
 
 <h2>Manage Children</h2>
 
-<button onclick={() => (showAddForm = !showAddForm)}>
+<button onclick={() => (showAddForm = !showAddForm)} style="margin-bottom: 1rem;">
   {showAddForm ? 'Cancel' : 'Add Child'}
 </button>
 
@@ -197,7 +197,7 @@
   <p>No children added yet. Click "Add Child" to create an account.</p>
 {:else}
   <figure>
-    <table>
+    <table class="responsive-table">
       <thead>
         <tr>
           <th>Name</th>
@@ -211,7 +211,7 @@
         {#each children as child}
           {#if editingId === child.id}
             <tr>
-              <td colspan="5">
+              <td colspan="5" class="cell-full">
                 <form onsubmit={saveEdit} style="margin: 0;">
                   <div class="grid">
                     <label>
@@ -249,13 +249,13 @@
             </tr>
           {:else if adjustingId === child.id}
             <tr>
-              <td colspan="5">
+              <td colspan="5" class="cell-full">
                 <form onsubmit={saveAdjust} style="margin: 0;">
                   <strong>Adjust Balance for {child.display_name}</strong>
                   <div class="grid">
                     <label>
                       Amount ($) (negative to deduct)
-                      <input type="number" step="0.01" bind:value={adjustmentAmount} required />
+                      <input type="number" step="0.01" inputmode="decimal" bind:value={adjustmentAmount} required />
                     </label>
                     <label>
                       Description
@@ -274,16 +274,18 @@
             </tr>
           {:else}
             <tr>
-              <td>{child.display_name}</td>
-              <td>{child.username}</td>
-              <td>{formatCurrency(child.monthly_allowance)}</td>
-              <td class={child.balance >= 0 ? 'balance-positive' : 'balance-negative'}>
+              <td data-label="Name">{child.display_name}</td>
+              <td data-label="Username">{child.username}</td>
+              <td data-label="Monthly Allowance">{formatCurrency(child.monthly_allowance)}</td>
+              <td data-label="Balance" class={child.balance >= 0 ? 'balance-positive' : 'balance-negative'}>
                 {formatCurrency(child.balance)}
               </td>
-              <td>
-                <a href={`/admin/children/${child.id}`} role="button" class="outline">View</a>
-                <button class="outline" onclick={() => startEdit(child)}>Edit</button>
-                <button class="outline" onclick={() => startAdjust(child)}>Adjust</button>
+              <td class="cell-full">
+                <div class="button-group">
+                  <a href={`/admin/children/${child.id}`} role="button" class="outline">View</a>
+                  <button class="outline" onclick={() => startEdit(child)}>Edit</button>
+                  <button class="outline" onclick={() => startAdjust(child)}>Adjust</button>
+                </div>
               </td>
             </tr>
           {/if}

@@ -102,3 +102,78 @@
     width: auto;
     white-space: nowrap;
 }
+
+/* Tables that become stacked cards on narrow screens. Give each <td> a
+   data-label (shown as the field name); cells marked .cell-full span the
+   card without a label (forms, action buttons). */
+@media (max-width: 767px) {
+    figure:has(> table.responsive-table) {
+        overflow-x: visible;
+    }
+
+    table.responsive-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+    }
+
+    table.responsive-table,
+    table.responsive-table tbody,
+    table.responsive-table tr,
+    table.responsive-table td {
+        display: block;
+        width: 100%;
+    }
+
+    table.responsive-table tr {
+        margin-bottom: 1rem;
+        padding: 0.75rem 1rem;
+        border: var(--pico-border-width) solid var(--pico-muted-border-color);
+        border-radius: var(--pico-border-radius);
+        background: var(--pico-card-background-color);
+    }
+
+    table.responsive-table td {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.4rem 0;
+        border: none;
+        background: transparent;
+        text-align: right;
+        overflow-wrap: anywhere;
+    }
+
+    table.responsive-table td[data-label]::before {
+        content: attr(data-label);
+        flex-shrink: 0;
+        font-weight: 600;
+        color: var(--pico-muted-color);
+        text-align: left;
+    }
+
+    table.responsive-table td.cell-full {
+        display: block;
+        text-align: left;
+    }
+
+    table.responsive-table td input {
+        margin: 0;
+    }
+
+    table.responsive-table .button-group {
+        margin-top: 0.5rem;
+    }
+
+    table.responsive-table .button-group > * {
+        flex: 1;
+        text-align: center;
+    }
+
+    nav.container-fluid {
+        flex-wrap: wrap;
+    }
+}

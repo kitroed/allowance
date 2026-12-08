@@ -16,7 +16,7 @@
     try {
       requests = await get(`/api/admin/requests?status=${filter}`);
       adjustedAmounts = requests.reduce((acc, req) => {
-        acc[req.id] = req.amount;
+        acc[req.id] = req.amount.toFixed(2);
         return acc;
       }, {});
     } catch (err) {
@@ -81,7 +81,7 @@
     <p style="color: red;">{actionError}</p>
   {/if}
   <figure>
-    <table>
+    <table class="responsive-table">
       <thead>
         <tr>
           <th>Date</th>
@@ -97,26 +97,27 @@
       <tbody>
         {#each requests as req}
           <tr>
-            <td>{formatDate(req.created_at)}</td>
-            <td>{req.child_name}</td>
-            <td>
+            <td data-label="Date">{formatDate(req.created_at)}</td>
+            <td data-label="Child">{req.child_name}</td>
+            <td data-label="Amount">
               {#if filter === 'pending' && req.status === 'pending'}
                 <input
                   type="number"
                   step="0.01"
                   min="0.01"
+                  inputmode="decimal"
                   bind:value={adjustedAmounts[req.id]}
                   aria-label="Adjusted amount"
-                  style="max-width: 8rem;"
+                  style="max-width: 9rem;"
                 />
               {:else}
                 {formatCurrency(req.amount)}
               {/if}
             </td>
-            <td>{req.reason || '-'}</td>
-            <td><span class="badge badge-{req.status}">{req.status}</span></td>
+            <td data-label="Reason">{req.reason || '-'}</td>
+            <td data-label="Status"><span class="badge badge-{req.status}">{req.status}</span></td>
             {#if filter === 'pending'}
-              <td>
+              <td class="cell-full">
                 {#if req.status === 'pending'}
                   <div class="button-group">
                     <button

@@ -125,7 +125,7 @@
     </article>
   </div>
 
-  <div class="grid">
+  <div class="grid stat-grid">
     <article class="text-center">
       <header>Lifetime Earned</header>
       <p class="stat balance-positive">{formatCurrency(detail.totals.earned)}</p>
@@ -155,7 +155,7 @@
 
   <article>
     <header>Transaction History</header>
-    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-bottom: 1rem;">
       <label style="margin: 0;">
         Filter:
         <select bind:value={typeFilter} onchange={changeFilter} style="display: inline; width: auto; margin-left: 0.5rem;">
@@ -176,7 +176,7 @@
       <p>No transactions found.</p>
     {:else}
       <figure>
-        <table>
+        <table class="responsive-table">
           <thead>
             <tr>
               <th>Date</th>
@@ -189,13 +189,13 @@
           <tbody>
             {#each transactions as txn}
               <tr>
-                <td>{formatDate(txn.created_at)}</td>
-                <td><span class="badge badge-{txn.type}">{txn.type}</span></td>
-                <td class={isDebitTxn(txn) ? 'balance-negative' : 'balance-positive'}>
+                <td data-label="Date">{formatDate(txn.created_at)}</td>
+                <td data-label="Type"><span class="badge badge-{txn.type}">{txn.type}</span></td>
+                <td data-label="Amount" class={isDebitTxn(txn) ? 'balance-negative' : 'balance-positive'}>
                   {formatSignedAmount(txn)}
                 </td>
-                <td>{txn.description}</td>
-                <td class={txn.balance_after >= 0 ? 'balance-positive' : 'balance-negative'}>
+                <td data-label="Description">{txn.description}</td>
+                <td data-label="Balance" class={txn.balance_after >= 0 ? 'balance-positive' : 'balance-negative'}>
                   {formatCurrency(txn.balance_after)}
                 </td>
               </tr>
@@ -214,6 +214,15 @@
 {/if}
 
 <style>
+  @media (max-width: 767px) {
+    .stat-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .stat-grid article {
+      margin-bottom: 0;
+    }
+  }
+
   .stat {
     font-size: 1.5rem;
     font-weight: 700;
