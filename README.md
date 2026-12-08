@@ -18,6 +18,7 @@ All daily income and interest calculations happen lazily on page load — no cro
 - **Daily income**: Monthly allowance divided by days in the month, accrued daily
 - **Savings interest**: Compound interest on positive balances at month-end
 - **Debt penalty**: Interest charged on negative balances at month-end
+- **Adjustable rates**: Parents set the savings and penalty rates on the Settings page
 - **Dashboard**: Current balance, monthly allowance (with this month's daily rate), recent transactions with running balance, and a 90-day balance history chart
 - **Transaction history**: Paginated, filterable by type (income, withdrawal, interest, penalty, adjustment), with running balance
 - **Withdrawal requests**: Children submit requests with an optional reason; parents approve or deny
@@ -58,10 +59,12 @@ All configuration is done through environment variables (see `.env.example`):
 | `SECRET_KEY` | `change-this-to-a-random-string` | Flask session secret key |
 | `ADMIN_USERNAME` | `parent` | Initial parent account username |
 | `ADMIN_PASSWORD` | `changeme` | Initial parent account password |
-| `SAVINGS_INTEREST_RATE` | `0.05` | Annual savings interest rate (APY) |
-| `CREDIT_INTEREST_RATE` | `0.24` | Annual penalty interest rate (APR) |
+| `SAVINGS_INTEREST_RATE` | `0.05` | Initial annual savings interest rate (APY); see below |
+| `CREDIT_INTEREST_RATE` | `0.24` | Initial annual penalty interest rate (APR); see below |
 | `NTFY_SERVER` | *(empty)* | ntfy server URL (notifications disabled if empty) |
 | `NTFY_TOPIC` | `allowance` | ntfy topic for withdrawal request alerts |
+
+The interest rates are stored in the database and edited by a parent on the **Settings** page. The two rate variables only seed the settings on first run; changing them afterwards has no effect. A new rate applies from the next month-end: months that have already ended are settled at the old rate when it is saved.
 
 ## Project Structure
 

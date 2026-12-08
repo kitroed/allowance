@@ -1,9 +1,7 @@
 import calendar
 from datetime import datetime, timedelta
 
-from flask import current_app
-
-from models import Transaction, db, utcnow
+from models import Transaction, db, get_settings, utcnow
 
 
 def run_catchup(user):
@@ -120,7 +118,7 @@ def _apply_monthly_interest(user, month_end_date):
     month_name = month_end_date.strftime("%B %Y")
 
     if balance > 0:
-        apy = current_app.config["SAVINGS_INTEREST_RATE"]
+        apy = get_settings().savings_interest_rate
         monthly_rate = (1 + apy) ** (1 / 12) - 1
         interest = round(balance * monthly_rate, 2)
         if interest > 0:
@@ -141,7 +139,7 @@ def _apply_monthly_interest(user, month_end_date):
                 )
             )
     elif balance < 0:
-        apr = current_app.config["CREDIT_INTEREST_RATE"]
+        apr = get_settings().credit_interest_rate
         monthly_rate = apr / 12
         penalty = round(abs(balance) * monthly_rate, 2)
         if penalty > 0:

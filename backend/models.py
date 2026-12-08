@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import UTC, date, datetime
 
+from flask import current_app
 from flask_login import UserMixin
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import Boolean, Date, DateTime, Float, ForeignKey, Integer, String
@@ -143,3 +144,38 @@ class AllowanceChange(db.Model):
         DateTime, default=utcnow, nullable=False
     )
     seen_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+
+class Settings(db.Model):
+    """App-wide settings editable by a parent. A single row (id 1)."""
+
+    __tablename__ = "settings"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    # Annualized rates as fractions (0.05 = 5%).
+    savings_interest_rate: Mapped[float] = mapped_column(Float, nullable=False)
+    credit_interest_rate: Mapped[float] = mapped_column(Float, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime, default=utcnow, onupdate=utcnow, nullable=False
+    )
+
+    def to_dict(self):
+        return {
+            "savings_interest_rate": self.savings_interest_rate,
+            "credit_interest_rate": self.credit_interest_rate,
+            "updated_at": self.updated_at.isoformat() if self.updated_at else None,
+        }
+
+
+def get_settings() -> Settings:
+    """The settings row, created on first use from the env-configured defaults."""
+    settings = db.session.get(Settings, 1)
+    if settings is None:
+        settings = Settings(
+            id=1,
+            savings_interest_rate=current_app.config["SAVINGS_INTEREST_RATE"],
+            credit_interest_rate=current_app.config["CREDIT_INTEREST_RATE"],
+        )
+        db.session.add(settings)
+        db.session.flush()
+    return settings

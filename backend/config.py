@@ -8,7 +8,8 @@ class Config:
     )
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
-    # Interest rates (annualized)
+    # Initial interest rates (annualized). Only used to create the settings
+    # row on first run; after that, parents edit the rates in the app.
     SAVINGS_INTEREST_RATE = float(os.environ.get("SAVINGS_INTEREST_RATE", "0.05"))
     CREDIT_INTEREST_RATE = float(os.environ.get("CREDIT_INTEREST_RATE", "0.24"))
 

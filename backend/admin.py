@@ -1,3 +1,4 @@
+import math
 from datetime import date
 from functools import wraps
 
@@ -11,7 +12,15 @@ from catchup import (
     get_totals,
     run_catchup,
 )
-from models import AllowanceChange, Transaction, User, WithdrawalRequest, db, utcnow
+from models import (
+    AllowanceChange,
+    Transaction,
+    User,
+    WithdrawalRequest,
+    db,
+    get_settings,
+    utcnow,
+)
 from validation import parse_amount
 
 admin_bp = Blueprint("admin", __name__)
@@ -274,3 +283,56 @@ def adjust_balance(user_id):
     db.session.commit()
 
     return {"balance": get_balance(user)}, 200
+
+
+RATE_FIELDS = ("savings_interest_rate", "credit_interest_rate")
+
+
+def _parse_rate(value):
+    """An annual rate as a fraction between 0 and 1 (0.05 = 5%), or None."""
+    if isinstance(value, bool):
+        return None
+    try:
+        rate = float(value)
+    except (TypeError, ValueError):
+        return None
+    if not math.isfinite(rate) or not 0 <= rate <= 1:
+        return None
+    return round(rate, 6)
+
+
+@admin_bp.route("/api/admin/settings")
+@admin_required
+def get_app_settings():
+    settings = get_settings()
+    db.session.commit()
+    return settings.to_dict()
+
+
+@admin_bp.route("/api/admin/settings", methods=["PUT"])
+@admin_required
+def update_app_settings():
+    data = request.get_json()
+    if not data:
+        return {"error": "Request body required"}, 400
+
+    rates = {}
+    for field in RATE_FIELDS:
+        if field in data:
+            rate = _parse_rate(data[field])
+            if rate is None:
+                return {"error": f"Invalid {field.replace('_', ' ')}"}, 400
+            rates[field] = rate
+
+    # Settle every child's past months at the current rates first, so a new
+    # rate only applies to month-ends that haven't happened yet.
+    for child in db.session.execute(
+        db.select(User).filter_by(is_admin=False)
+    ).scalars():
+        run_catchup(child)
+
+    settings = get_settings()
+    for field, rate in rates.items():
+        setattr(settings, field, rate)
+    db.session.commit()
+    return settings.to_dict()

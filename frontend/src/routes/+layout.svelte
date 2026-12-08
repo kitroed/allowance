@@ -52,6 +52,7 @@
         {#if $user.is_admin}
           <li><a href="/admin" class:active={currentPath === '/admin'}>Children</a></li>
           <li><a href="/admin/requests" class:active={currentPath === '/admin/requests'}>Requests</a></li>
+          <li><a href="/admin/settings" class:active={currentPath === '/admin/settings'}>Settings</a></li>
         {/if}
         <li>
           <a href="/login" role="button" class="outline" onclick={logout}>Logout</a>
